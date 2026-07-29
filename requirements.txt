@@ -1,0 +1,4 @@
+crewai==1.15.7
+python-dotenv==1.2.2
+duckduckgo-search==8.1.1
+trafilatura==2.1.0
