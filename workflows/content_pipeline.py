@@ -1,65 +1,101 @@
-from crewai import Crew, Task, Process
+import re
 from config.logging_setup import get_logger
-from config.settings import MAX_REVISIONS
-from config.prompts import REVISE_TASK_DESC, RE_EDIT_TASK_DESC, WRITE_TASK_EXPECTED, EDIT_TASK_EXPECTED
-from agents import writer, editor
-from crew.crew_builder import build_crew
+from config.settings import MAX_EDITOR_LOOPS
+from tasks import STAGES, STAGE_NAMES
+from crew.crew_builder import run_stage
 from utils.file_writer import save
 
 log = get_logger("pipeline")
-STAGES = ["research", "seo", "outline", "write", "edit"]
-LABELS = ["1 TREND RESEARCHER", "2 SEO ANALYST", "3 STRATEGIST", "4 DRAFT WRITER", "5 EDITOR / QA"]
+LABELS = {
+    "research": "1 TREND RESEARCHER",
+    "seo": "2 SEO ANALYST",
+    "outline": "3 STRATEGIST",
+    "write": "4 DRAFT WRITER",
+    "edit": "5 EDITOR / QA",
+}
+ROUTE_ALIASES = {"GLOBAL": "write"}
 
+def _spec(name):
+    for s in STAGES:
+        if s.name == name:
+            return s
+    raise ValueError(f"unknown stage {name}")
 
-def _run_main(topic: str):
-    crew = build_crew()
-    result = crew.kickoff(inputs={"topic": topic})
-    return {name: out.raw for name, out in zip(STAGES, result.tasks_output)}
+def _upstream_for(name, outputs):
+    return {u: outputs.get(u, "") for u in _spec(name).upstream}
 
+def _parse_status(text):
+    t = (text or "").strip()
+    m = re.search(r"STATUS:\s*(APPROVED|REVISION)", t, re.I)
+    if m:
+        return m.group(1).upper()
+    return "REVISION" if re.search(r"ROUTE:\s*\w+", t) else "APPROVED"   # a ROUTE line => revision
 
-def _build_revision_crew():
-    revise = Task(description=REVISE_TASK_DESC, expected_output=WRITE_TASK_EXPECTED, agent=writer)
-    re_edit = Task(description=RE_EDIT_TASK_DESC, expected_output=EDIT_TASK_EXPECTED,
-                   agent=editor, context=[revise])
-    return Crew(agents=[writer, editor], tasks=[revise, re_edit], process=Process.sequential, verbose=True), revise, re_edit
+def _parse_route(text):
+    t = (text or "")
+    m = re.search(r"ROUTE:\s*(RESEARCH|SEO|OUTLINE|WRITE|GLOBAL)", t, re.I)
+    if m:
+        route = ROUTE_ALIASES.get(m.group(1).upper(), m.group(1).lower())
+        return route if route in STAGE_NAMES else "write"
+    low = t.lower()   # fallback: infer from keywords in the notes
+    if any(k in low for k in ["trending", "content gap", "source", "evidence", "angle", "momentum"]):
+        return "research"
+    if any(k in low for k in ["keyword", "search intent", "difficulty", "serp", "intent"]):
+        return "seo"
+    if any(k in low for k in ["outline", " h2", " h3", "heading", "skeleton", "structure", "section order"]):
+        return "outline"
+    return "write"
 
+def _run_linear(topic):
+    outputs = {}
+    for spec in STAGES:
+        log.info("RUN stage=%s", spec.name)
+        outputs[spec.name] = run_stage(spec, _upstream_for(spec.name, outputs), topic=topic)
+    return outputs
+
+def _rerun_from(route, revision_notes, outputs, topic):
+    idx = STAGE_NAMES.index(route)
+    for spec in STAGES[idx:]:                       # failed stage + every downstream stage
+        notes = revision_notes if spec.name == route else ""
+        log.info("RERUN stage=%s notes=%s", spec.name, "yes" if notes else "no")
+        outputs[spec.name] = run_stage(spec, _upstream_for(spec.name, outputs), topic=topic, notes=notes)
+    return outputs
 
 def run_pipeline(topic: str):
     log.info("Pipeline start | topic=%s", topic)
-    print(f"\n🚀 AI Content Marketing Crew — topic: '{topic}'\n")
+    print(f"\n🚀 AI Content Marketing Crew - topic: '{topic}'\n")
 
-    outputs = _run_main(topic)
+    outputs = _run_linear(topic)
 
-    # revision loop: if Editor says REVISION, send back to Writer (deterministic reject-and-redo)
-    attempts = 0
-    while "STATUS: REVISION" in (outputs["edit"] or "") and attempts < MAX_REVISIONS:
-        attempts += 1
-        log.info("Editor requested REVISION — loop %d/%d", attempts, MAX_REVISIONS)
-        print(f"\n🔁 EDITOR REVISION #{attempts} → sending draft back to Writer...\n")
-        rev_crew, _, _ = _build_revision_crew()
-        rev_result = rev_crew.kickoff(inputs={
-            "revision_notes": outputs["edit"],
-            "previous_draft": outputs["write"],
-            "outline_text":   outputs["outline"],
-            "seo_text":       outputs["seo"],
-        })
-        outputs["write"] = rev_result.tasks_output[0].raw
-        outputs["edit"]  = rev_result.tasks_output[1].raw
+    loops = 0
+    while _parse_status(outputs["edit"]) == "REVISION" and loops < MAX_EDITOR_LOOPS:
+        loops += 1
+        route = _parse_route(outputs["edit"])
+        log.info("Editor REVISION #%d -> route=%s", loops, route)
+        print(f"\n🔁 EDITOR REVISION #{loops} -> routing back to [{route.upper()}] ...")
+        outputs = _rerun_from(route, outputs["edit"], outputs, topic)
 
-    # persist every stage to disk (so mentor can review files, not just terminal)
-    save("research",       "research.md",       outputs["research"])
-    save("seo",            "seo.md",            outputs["seo"])
-    save("outlines",       "outline.md",        outputs["outline"])
-    save("drafts",         "draft.md",          outputs["write"])
-    final = outputs["edit"] if "STATUS: APPROVED" in (outputs["edit"] or "") else outputs["write"]
-    save("final_articles", "final_article.md",  final)
+    approved = _parse_status(outputs["edit"]) == "APPROVED"
+    if not approved:
+        log.warning("Max editor loops (%d) reached without APPROVED - saving best draft + notes.", MAX_EDITOR_LOOPS)
+        print(f"\n⚠️  Reached max revision loops ({MAX_EDITOR_LOOPS}) - saving best draft with editor notes.")
 
-    # print all stages
-    for i, name in enumerate(STAGES):
-        print("\n" + "=" * 64 + f"\n📄 {LABELS[i]}\n" + "=" * 64)
-        print(outputs[name])
+    # persist every stage (final only truly "final" when approved)
+    save("research", "research.md", outputs["research"])
+    save("seo", "seo.md", outputs["seo"])
+    save("outlines", "outline.md", outputs["outline"])
+    save("drafts", "draft.md", outputs["write"])
+    save("final_articles", "editor_review.md", outputs["edit"])
+    final = outputs["edit"] if approved else (
+        "# ⚠️ UNRESOLVED - editor still had notes after max loops\n\n"
+        + outputs["edit"] + "\n\n---\n\n# Last draft\n\n" + outputs["write"]
+    )
+    save("final_articles", "final_article.md", final)
 
-    log.info("Pipeline done | approved=%s | revisions=%d",
-             "STATUS: APPROVED" in (outputs["edit"] or ""), attempts)
-    print("\n✅ Saved to output/  →  final_articles/final_article.md")
+    for spec in STAGES:
+        print("\n" + "=" * 64 + f"\n📄 {LABELS[spec.name]}\n" + "=" * 64)
+        print(outputs[spec.name])
+
+    log.info("Pipeline done | approved=%s | loops=%d", approved, loops)
+    print("\n✅ Saved to output/  ->  final_articles/final_article.md")
     return outputs

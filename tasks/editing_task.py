@@ -1,9 +1,8 @@
-from crewai import Task
+from .base import StageSpec
 from agents import editor
 from config.prompts import EDIT_TASK_DESC, EDIT_TASK_EXPECTED
-from .seo_task import seo_task
-from .outline_task import outline_task
-from .writing_task import write_task
 
-edit_task = Task(description=EDIT_TASK_DESC, expected_output=EDIT_TASK_EXPECTED,
-                 agent=editor, context=[write_task, outline_task, seo_task])
+edit_stage = StageSpec(
+    name="edit", agent=editor,
+    desc=EDIT_TASK_DESC, expected=EDIT_TASK_EXPECTED, upstream=["research", "seo", "outline", "write"],
+)
