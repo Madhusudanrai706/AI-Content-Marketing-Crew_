@@ -1,5 +1,5 @@
 STATUS: REVISION
 ROUTE: WRITE
-1. [C5] Secondary keyword "Impact on Mileage and Fuel Efficiency guide" is not used in the H2 "What Are the Environmental Benefits of E20 Fuel?" and is not mentioned in that section.
-2. [C8] No specific claim is backed by evidence/figure traceable to the research in the section "What Are the Environmental Benefits of E20 Fuel?".
-3. [C11] The content gap regarding the lack of detailed, independent studies on the environmental impact of E20 fuel is not fully addressed in the section "What Are the Environmental Benefits of E20 Fuel?".
+1. [C7] **Location:** "The rollout of E20 fuel in India has raised significant concerns among owners of vehicles manufactured between 2005 and 2016." **Fix:** Add a second paragraph to the introduction to provide more depth and context. For example: "The government's push for E20 fuel is part of a broader strategy to reduce dependence on imported oil and promote cleaner, more sustainable energy sources. However, the transition to E20 has not been without its challenges, particularly for owners of older vehicles who are concerned about the potential impact on their vehicles' performance and longevity."
+2. [C8] **Location:** "'6% when using E20 fuel, depending on the vehicle.'" **Fix:** Add the source citation: "'6% when using E20 fuel, depending on the vehicle.' **[Source: ZigWheels]**
+3. [C8] **Location:** "'30% lower carbon emissions compared to E10 fuel.'" **Fix:** Add the source citation: "'30% lower carbon emissions compared to E10 fuel.' **[Source: CNBCTV18, Mint]**"

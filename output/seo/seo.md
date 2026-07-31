@@ -1,23 +1,22 @@
 ## Primary Keyword
-- **Keyword:** Compatibility of E20 Fuel with Older Vehicles
+- **Keyword:** E20 fuel safety older vehicles
 - **Search intent:** INFORMATIONAL
-- **Estimated difficulty:** 20 (EASY)
-- **Why this one:** This keyword is highly relevant to the current concerns and uncertainties surrounding E20 fuel and its compatibility with older vehicles. The lack of authoritative content in the SERP suggests a low competition level, making it a winnable keyword.
+- **Estimated difficulty:** EASY (1-30)
+- **Why this one:** This keyword is highly relevant to the trending angle and addresses a significant concern for vehicle owners. The lack of a SERP suggests low competition, making it a winnable keyword.
 
 ## Secondary / Long-tail Keywords
 | Keyword | Intent | Difficulty | Why target it |
 |---|---|---|---|
-| Compatibility of E20 Fuel with Older Vehicles guide | INFORMATIONAL | 20 (EASY) | Provides a comprehensive overview and step-by-step instructions, which is highly sought after by vehicle owners. |
-| Compatibility of E20 Fuel with Older Vehicles case study | INFORMATIONAL | 20 (EASY) | Real-world examples and data can build trust and provide concrete evidence. |
-| Impact on Mileage and Fuel Efficiency guide | INFORMATIONAL | 20 (EASY) | Addresses a critical concern for vehicle owners, and the lack of content makes it a winnable keyword. |
-| Impact on Mileage and Fuel Efficiency case study | INFORMATIONAL | 20 (EASY) | Provides detailed, empirical data that can help consumers make informed decisions. |
-| Compatibility of E20 Fuel with Older Vehicles benefits | INFORMATIONAL | 20 (EASY) | Highlights the advantages, which can help alleviate concerns and promote adoption. |
-| Impact on Mileage and Fuel Efficiency benefits | INFORMATIONAL | 20 (EASY) | Emphasizes the positive aspects, which can be a key selling point for E20 fuel. |
+| E20 fuel efficiency | INFORMATIONAL | EASY (1-30) | Addresses another major concern for vehicle owners and has low competition. |
+| Review E20 fuel efficiency | INFORMATIONAL | MEDIUM (31-60) | Provides detailed insights and comparisons, which can attract a more specific audience. |
+| Best E20 fuel efficiency | TRANSACTIONAL | MEDIUM (31-60) | Targets users looking for the best options, indicating a higher intent to act. |
+| Top E20 fuel efficiency | TRANSACTIONAL | MEDIUM (31-60) | Similar to "best," this keyword targets users looking for top-performing options. |
+| E20 fuel compatibility | INFORMATIONAL | EASY (1-30) | Closely related to the primary keyword and addresses a specific aspect of the topic. |
+| E20 fuel impact older cars | INFORMATIONAL | EASY (1-30) | Focuses on the impact on older vehicles, which is a key concern for many users. |
 
 ## Intent Breakdown
-**Dominant Intent:** INFORMATIONAL
-**Content Type:** Articles, Guides, Case Studies
+**Dominant intent:** INFORMATIONAL (content type: detailed guides, articles, and FAQs)
 
 ## Ranking Strategy
-**First Keyword to Attack:** Compatibility of E20 Fuel with Older Vehicles guide
-**Why Winnable:** This keyword has a low estimated difficulty (20) and a clear informational intent. The lack of authoritative content in the SERP indicates a low competition level, making it easier to rank. Additionally, a comprehensive guide can provide valuable information to vehicle owners, addressing their concerns and providing actionable insights.
+**First keyword to attack:** E20 fuel safety older vehicles
+- **Why winnable:** This keyword has no SERP, indicating very low competition. It is highly relevant to the trending angle and addresses a significant concern for vehicle owners. Creating high-quality, detailed content on this topic can quickly capture organic traffic and establish authority.
